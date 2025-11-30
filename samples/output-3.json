@@ -1,0 +1,52 @@
+{
+  "elements": [
+    {
+      "type": "header",
+      "confidence": 0.87,
+      "description": "Page header with title",
+      "bounds": {"x": 0, "y": 0, "w": 600, "h": 100}
+    },
+    {
+      "type": "card",
+      "confidence": 0.90,
+      "description": "Product card with image",
+      "bounds": {"x": 20, "y": 120, "w": 260, "h": 300}
+    },
+    {
+      "type": "card",
+      "confidence": 0.89,
+      "description": "Product card with image",
+      "bounds": {"x": 300, "y": 120, "w": 260, "h": 300}
+    },
+    {
+      "type": "text",
+      "confidence": 0.92,
+      "description": "Product title text",
+      "bounds": {"x": 20, "y": 430, "w": 260, "h": 30}
+    },
+    {
+      "type": "text",
+      "confidence": 0.91,
+      "description": "Product price text",
+      "bounds": {"x": 20, "y": 465, "w": 100, "h": 25}
+    },
+    {
+      "type": "button",
+      "confidence": 0.94,
+      "description": "Add to cart button",
+      "bounds": {"x": 20, "y": 500, "w": 260, "h": 45}
+    },
+    {
+      "type": "button",
+      "confidence": 0.93,
+      "description": "Add to cart button",
+      "bounds": {"x": 300, "y": 500, "w": 260, "h": 45}
+    },
+    {
+      "type": "footer",
+      "confidence": 0.80,
+      "description": "Footer section",
+      "bounds": {"x": 0, "y": 560, "w": 600, "h": 40}
+    }
+  ]
+}

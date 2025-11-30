@@ -1,0 +1,52 @@
+{
+  "elements": [
+    {
+      "type": "header",
+      "confidence": 0.85,
+      "description": "Top navigation/header area",
+      "bounds": {"x": 0, "y": 0, "w": 800, "h": 80}
+    },
+    {
+      "type": "button",
+      "confidence": 0.92,
+      "description": "Primary CTA button in top-left",
+      "bounds": {"x": 20, "y": 120, "w": 130, "h": 40}
+    },
+    {
+      "type": "button",
+      "confidence": 0.90,
+      "description": "Secondary button next to primary",
+      "bounds": {"x": 170, "y": 120, "w": 130, "h": 40}
+    },
+    {
+      "type": "card",
+      "confidence": 0.88,
+      "description": "Content card on left side",
+      "bounds": {"x": 20, "y": 200, "w": 360, "h": 150}
+    },
+    {
+      "type": "card",
+      "confidence": 0.87,
+      "description": "Content card on right side",
+      "bounds": {"x": 420, "y": 200, "w": 360, "h": 150}
+    },
+    {
+      "type": "text",
+      "confidence": 0.95,
+      "description": "Input field placeholder",
+      "bounds": {"x": 20, "y": 380, "w": 360, "h": 40}
+    },
+    {
+      "type": "slider",
+      "confidence": 0.82,
+      "description": "Range slider control",
+      "bounds": {"x": 420, "y": 380, "w": 360, "h": 20}
+    },
+    {
+      "type": "footer",
+      "confidence": 0.75,
+      "description": "Footer area",
+      "bounds": {"x": 0, "y": 520, "w": 800, "h": 80}
+    }
+  ]
+}

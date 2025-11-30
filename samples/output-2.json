@@ -1,0 +1,52 @@
+{
+  "elements": [
+    {
+      "type": "navbar",
+      "confidence": 0.93,
+      "description": "Top navigation bar with logo and menu",
+      "bounds": {"x": 0, "y": 0, "w": 1024, "h": 60}
+    },
+    {
+      "type": "badge",
+      "confidence": 0.89,
+      "description": "Status badge in top-right",
+      "bounds": {"x": 950, "y": 15, "w": 60, "h": 30}
+    },
+    {
+      "type": "panel",
+      "confidence": 0.86,
+      "description": "Left sidebar panel",
+      "bounds": {"x": 0, "y": 60, "w": 250, "h": 500}
+    },
+    {
+      "type": "text",
+      "confidence": 0.94,
+      "description": "Main heading text",
+      "bounds": {"x": 270, "y": 80, "w": 400, "h": 40}
+    },
+    {
+      "type": "icon",
+      "confidence": 0.85,
+      "description": "Search icon in header",
+      "bounds": {"x": 900, "y": 15, "w": 30, "h": 30}
+    },
+    {
+      "type": "switch",
+      "confidence": 0.88,
+      "description": "Toggle switch for dark mode",
+      "bounds": {"x": 270, "y": 130, "w": 50, "h": 25}
+    },
+    {
+      "type": "form_field",
+      "confidence": 0.91,
+      "description": "Text input form field",
+      "bounds": {"x": 270, "y": 170, "w": 500, "h": 40}
+    },
+    {
+      "type": "button",
+      "confidence": 0.93,
+      "description": "Submit button",
+      "bounds": {"x": 270, "y": 220, "w": 120, "h": 40}
+    }
+  ]
+}

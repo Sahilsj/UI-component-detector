@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI Component Detector</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header { text-align: center; margin-bottom: 40px; }
+        h1 { color: #333; font-size: 32px; margin-bottom: 10px; }
+        .subtitle { color: #666; font-size: 16px; }
+        .main { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .panel { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .upload-area { border: 2px dashed #ddd; border-radius: 8px; padding: 40px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .upload-area:hover { border-color: #4CAF50; background: #f9f9f9; }
+        .upload-area.active { border-color: #4CAF50; background: #f0f8f0; }
+        input[type="file"] { display: none; }
+        button { background: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; margin-right: 10px; }
+        button:hover { background: #45a049; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .reset-btn { background: #e74c3c; }
+        .reset-btn:hover { background: #c0392b; }
+        .button-group { margin-top: 15px; }
+        .canvas-container { position: relative; display: inline-block; width: 100%; }
+        canvas { max-width: 100%; border-radius: 4px; display: block; }
+        .results { margin-top: 20px; }
+        .element-item { background: #f9f9f9; padding: 12px; margin-bottom: 10px; border-left: 4px solid #4CAF50; border-radius: 4px; }
+        .element-type { font-weight: bold; color: #333; }
+        .element-confidence { color: #666; font-size: 12px; }
+        .element-desc { color: #555; font-size: 13px; margin-top: 5px; }
+        .loading { text-align: center; color: #666; }
+        .spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #4CAF50; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .error { color: #d32f2f; background: #ffebee; padding: 12px; border-radius: 4px; margin-top: 10px; }
+        .success { color: #388e3c; background: #e8f5e9; padding: 12px; border-radius: 4px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 UI Component Detector</h1>
+            <p class="subtitle">Upload a screenshot to detect UI components</p>
+        </header>
+
+        <div class="main">
+            <div class="panel">
+                <h2>Upload Image</h2>
+                <div class="upload-area" id="uploadArea">
+                    <p style="font-size: 48px; margin-bottom: 10px;">📸</p>
+                    <p style="color: #666; margin-bottom: 10px;">Drag and drop your screenshot here</p>
+                    <p style="color: #999; font-size: 12px; margin-bottom: 15px;">or</p>
+                    <button onclick="document.getElementById('fileInput').click()">Choose File</button>
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+                <div id="message"></div>
+                <div class="button-group">
+                    <button class="reset-btn" onclick="resetForm()">🔄 Clear & Reset</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Preview & Results</h2>
+                <div class="canvas-container">
+                    <canvas id="canvas"></canvas>
+                </div>
+                <div id="results" class="results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const resultsDiv = document.getElementById('results');
+        const messageDiv = document.getElementById('message');
+
+        let currentImage = null;
+        let detectionResults = null;
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('active');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('active');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('active');
+            const files = e.dataTransfer.files;
+            if (files.length) handleFile(files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentImage = new Image();
+                currentImage.onload = () => {
+                    drawImage();
+                    detectComponents(file);
+                };
+                currentImage.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function drawImage() {
+            canvas.width = currentImage.width;
+            canvas.height = currentImage.height;
+            ctx.drawImage(currentImage, 0, 0);
+        }
+
+        function drawBoundingBoxes() {
+            drawImage();
+            if (!detectionResults || !detectionResults.elements) return;
+
+            detectionResults.elements.forEach((element, index) => {
+                if (element.bounds) {
+                    const { x, y, w, h } = element.bounds;
+                    const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F'];
+                    const color = colors[index % colors.length];
+
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x, y, w, h);
+
+                    ctx.fillStyle = color;
+                    ctx.font = 'bold 12px Arial';
+                    ctx.fillText(element.type, x + 5, y - 5);
+                }
+            });
+        }
+
+        async function detectComponents(file) {
+            messageDiv.innerHTML = '<div class="loading"><div class="spinner"></div> Detecting components...</div>';
+            resultsDiv.innerHTML = '';
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            try {
+                const response = await fetch('/detect-ui-elements', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('Detection failed');
+
+                detectionResults = await response.json();
+                messageDiv.innerHTML = '<div class="success">✓ Detection complete!</div>';
+                drawBoundingBoxes();
+                displayResults();
+            } catch (error) {
+                messageDiv.innerHTML = `<div class="error">✗ Error: ${error.message}</div>`;
+            }
+        }
+
+        function displayResults() {
+            if (!detectionResults || !detectionResults.elements) return;
+
+            let html = `<h3>Detected Components (${detectionResults.elements.length})</h3>`;
+            detectionResults.elements.forEach((element, index) => {
+                const confidence = (element.confidence * 100).toFixed(1);
+                html += `
+                    <div class="element-item">
+                        <div class="element-type">${index + 1}. ${element.type.toUpperCase()}</div>
+                        <div class="element-confidence">Confidence: ${confidence}%</div>
+                        ${element.description ? `<div class="element-desc">${element.description}</div>` : ''}
+                    </div>
+                `;
+            });
+            resultsDiv.innerHTML = html;
+        }
+
+        function resetForm() {
+            currentImage = null;
+            detectionResults = null;
+            fileInput.value = '';
+            canvas.width = 0;
+            canvas.height = 0;
+            resultsDiv.innerHTML = '';
+            messageDiv.innerHTML = '';
+            uploadArea.classList.remove('active');
+        }
+    </script>
+</body>
+</html>
